@@ -4,6 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>World Clock & Weather AI</title>
+    <link rel="stylesheet" href="https://jsdelivr.net" />
+
+
     <style>
         :root {
             --bg: #f0f4f8;
@@ -195,13 +198,14 @@
         </div>
     </div>
 
-    <div class="quick-cities">
-        <button class="city-chip" onclick="quickAsk('Prayagraj')">🇮🇳 Prayagraj</button>
-        <button class="city-chip" onclick="quickAsk('Delhi')">🇮🇳 Delhi</button>
-        <button class="city-chip" onclick="quickAsk('London')">🇬🇧 London</button>
-        <button class="city-chip" onclick="quickAsk('New York')">🇺🇸 New York</button>
-        <button class="city-chip" onclick="quickAsk('Tokyo')">🇯🇵 Tokyo</button>
+        <div class="quick-cities">
+        <button class="city-chip" onclick="quickAsk('Prayagraj')"><span class="fi fi-in"></span> Prayagraj</button>
+        <button class="city-chip" onclick="quickAsk('Delhi')"><span class="fi fi-in"></span> Delhi</button>
+        <button class="city-chip" onclick="quickAsk('London')"><span class="fi fi-gb"></span> London</button>
+        <button class="city-chip" onclick="quickAsk('New York')"><span class="fi fi-us"></span> New York</button>
+        <button class="city-chip" onclick="quickAsk('Tokyo')"><span class="fi fi-jp"></span> Tokyo</button>
     </div>
+
 
     <div class="input-area">
         <input type="text" id="user-input" placeholder="Ask or speak a city..." />
