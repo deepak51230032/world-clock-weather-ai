@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>World Clock & Weather AI</title>
+    <style>
+        :root {
+            --bg: #f0f4f8;
+            --card-bg: #ffffff;
+            --text: #1e293b;
+            --subtext: #64748b;
+            --primary: #2563eb;
+            --bot-bg: #e2e8f0;
+            --user-bg: #2563eb;
+            --border: #cbd5e1;
+        }
+        body.dark {
+            --bg: #0f172a;
+            --card-bg: #1e293b;
+            --text: #f8fafc;
+            --subtext: #94a3b8;
+            --primary: #3b82f6;
+            --bot-bg: #334155;
+            --user-bg: #2563eb;
+            --border: #475569;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+        body {
+            background: var(--bg);
+            color: var(--text);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 16px;
+            transition: background 0.3s, color 0.3s;
+        }
+        .container {
+            width: 100%;
+            max-width: 520px;
+            background: var(--card-bg);
+            border-radius: 20px;
+            box-shadow: 0 12px 30px rgba(0,0,0,0.12);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            height: 85vh;
+            max-height: 720px;
+        }
+        .header {
+            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+            color: #fff;
+            padding: 16px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .title-group { display: flex; align-items: center; gap: 10px; }
+        .status-dot { width: 11px; height: 11px; border-radius: 50%; background: #94a3b8; transition: 0.3s; }
+        .header h1 { font-size: 1.15rem; font-weight: 700; }
+        .header p { font-size: 0.78rem; opacity: 0.9; margin-top: 2px; }
+        .controls { display: flex; align-items: center; gap: 8px; }
+        .ctrl-btn {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: #fff;
+            padding: 6px 10px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 600;
+            transition: 0.2s;
+        }
+        .ctrl-btn:hover { background: rgba(255,255,255,0.3); }
+        #chat-box {
+            flex: 1;
+            padding: 16px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .message {
+            max-width: 85%;
+            padding: 12px 15px;
+            border-radius: 16px;
+            font-size: 0.94rem;
+            line-height: 1.45;
+            word-wrap: break-word;
+        }
+        .bot-msg { background: var(--bot-bg); color: var(--text); align-self: flex-start; border-bottom-left-radius: 4px; }
+        .user-msg { background: var(--user-bg); color: #fff; align-self: flex-end; border-bottom-right-radius: 4px; }
+        .typing { font-style: italic; opacity: 0.75; }
+
+        /* Weather & Time Card Styling */
+        .weather-card {
+            background: linear-gradient(135deg, #3b82f6, #0ea5e9);
+            color: #fff;
+            padding: 14px 16px;
+            border-radius: 16px;
+            align-self: flex-start;
+            max-width: 88%;
+            box-shadow: 0 6px 16px rgba(37, 99, 235, 0.25);
+        }
+        .wc-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+        .wc-icon { font-size: 2rem; }
+        .wc-temp { font-size: 1.6rem; font-weight: 700; }
+        .wc-time { background: rgba(255,255,255,0.2); padding: 4px 10px; border-radius: 12px; font-size: 0.82rem; font-weight: 600; }
+        .wc-body { font-size: 0.92rem; line-height: 1.4; }
+
+        .quick-cities {
+            display: flex;
+            gap: 8px;
+            padding: 10px 16px;
+            overflow-x: auto;
+            border-top: 1px solid var(--border);
+        }
+        .city-chip {
+            background: var(--bot-bg);
+            color: var(--text);
+            border: none;
+            padding: 6px 12px;
+            border-radius: 16px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: 0.2s;
+        }
+        .city-chip:hover { background: var(--primary); color: #fff; }
+        .input-area {
+            display: flex;
+            gap: 8px;
+            padding: 12px 16px;
+            border-top: 1px solid var(--border);
+            background: var(--card-bg);
+        }
+        #user-input {
+            flex: 1;
+            padding: 10px 14px;
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            background: var(--bg);
+            color: var(--text);
+            font-size: 0.95rem;
+            outline: none;
+        }
+        .icon-btn {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            border: none;
+            background: var(--bot-bg);
+            color: var(--text);
+            font-size: 1.1rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .icon-btn.recording { background: #ef4444; color: #fff; animation: pulse 1s infinite; }
+        #send-btn {
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            padding: 0 18px;
+            border-radius: 24px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.08); } }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <div class="title-group">
+            <span id="status-dot" class="status-dot" title="Connecting..."></span>
+            <div>
+                <h1>World Clock & Weather AI</h1>
+                <p>English & Hindi Voice Assistant</p>
+            </div>
+        </div>
+        <div class="controls">
+            <button id="lang-btn" class="ctrl-btn" title="Switch Speech Language">EN</button>
+            <button id="tts-btn" class="ctrl-btn" title="Toggle Voice Reply">🔊</button>
+            <button id="theme-btn" class="ctrl-btn" title="Toggle Dark Mode">🌙</button>
+        </div>
+    </div>
+
+    <div id="chat-box">
+        <div class="message bot-msg">
+            Namaste! Ask me for live time or weather in English or Hindi (e.g., <b>"Prayagraj ka mausam aur time kya hai?"</b>), ya mic 🎤 dabayein!
+        </div>
+    </div>
+
+    <div class="quick-cities">
+        <button class="city-chip" onclick="quickAsk('Prayagraj')">🇮🇳 Prayagraj</button>
+        <button class="city-chip" onclick="quickAsk('Delhi')">🇮🇳 Delhi</button>
+        <button class="city-chip" onclick="quickAsk('London')">🇬🇧 London</button>
+        <button class="city-chip" onclick="quickAsk('New York')">🇺🇸 New York</button>
+        <button class="city-chip" onclick="quickAsk('Tokyo')">🇯🇵 Tokyo</button>
+    </div>
+
+    <div class="input-area">
+        <input type="text" id="user-input" placeholder="Ask or speak a city..." />
+        <button id="mic-btn" class="icon-btn" title="Speak">🎤</button>
+        <button id="send-btn">Send</button>
+    </div>
+</div>
+
+<script>
+    const APP_NAME = "my_agent";
+    const USER_ID = "user_1";
+    const SESSION_ID = "session_" + Date.now();
+    const API_BASE = "http://127.0.0.1:8000";
+
+    const chatBox = document.getElementById("chat-box");
+    const userInput = document.getElementById("user-input");
+    const sendBtn = document.getElementById("send-btn");
+    const micBtn = document.getElementById("mic-btn");
+    const themeBtn = document.getElementById("theme-btn");
+    const langBtn = document.getElementById("lang-btn");
+    const ttsBtn = document.getElementById("tts-btn");
+    const statusDot = document.getElementById("status-dot");
+
+    let currentLang = "en-IN";
+    let voiceReplyEnabled = true;
+
+    // 1. Dark Mode Toggle
+    themeBtn.addEventListener("click", () => {
+        document.body.classList.toggle("dark");
+        themeBtn.textContent = document.body.classList.contains("dark") ? "☀️" : "🌙";
+    });
+
+    // 2. Voice Reply (TTS) Toggle
+    ttsBtn.addEventListener("click", () => {
+        voiceReplyEnabled = !voiceReplyEnabled;
+        ttsBtn.textContent = voiceReplyEnabled ? "🔊" : "🔇";
+        if (!voiceReplyEnabled && window.speechSynthesis) {
+            window.speechSynthesis.cancel();
+        }
+    });
+
+    function speakText(text) {
+        if (!voiceReplyEnabled || !("speechSynthesis" in window)) return;
+        window.speechSynthesis.cancel();
+        // Clean emojis before speaking
+        const cleanText = text.replace(/[\u{1F300}-\u{1FAFF}]/gu, "");
+        const utterance = new SpeechSynthesisUtterance(cleanText);
+        utterance.lang = currentLang;
+        utterance.rate = 1.02;
+        window.speechSynthesis.speak(utterance);
+    }
+
+    // 3. Fast Speech Recognition (English + Hindi Toggle)
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (SpeechRecognition) {
+        const recognition = new SpeechRecognition();
+        recognition.lang = currentLang;
+        recognition.interimResults = true;
+        recognition.continuous = false;
+
+        langBtn.addEventListener("click", () => {
+            currentLang = currentLang === "en-IN" ? "hi-IN" : "en-IN";
+            recognition.lang = currentLang;
+            langBtn.textContent = currentLang === "en-IN" ? "EN" : "हिन्दी";
+            userInput.placeholder = currentLang === "en-IN" ? "Ask or speak a city..." : "Shahar ka naam bolein...";
+        });
+
+                micBtn.addEventListener("click", () => {
+            if (micBtn.classList.contains("recording")) {
+                recognition.stop();
+            } else {
+                if (window.speechSynthesis) window.speechSynthesis.cancel();
+                userInput.value = "";
+                recognition.start();
+                micBtn.classList.add("recording");
+                userInput.placeholder = currentLang === "en-IN" ? "Listening..." : "Sun raha hoon...";
+            }
+        });
+
+        recognition.onresult = (event) => {
+            let transcript = "";
+            let isFinal = false;
+
+            for (let i = event.resultIndex; i < event.results.length; i++) {
+                transcript += event.results[i][0].transcript;
+                if (event.results[i].isFinal) {
+                    isFinal = true;
+                }
+            }
+
+            userInput.value = transcript;
+            if (isFinal) {
+                sendMessage();
+            }
+        };
+
+        recognition.onend = () => {
+            micBtn.classList.remove("recording");
+            userInput.placeholder = currentLang === "en-IN" ? "Ask or speak a city..." : "Shahar ka naam bolein...";
+        };
+
+        recognition.onerror = (event) => {
+            micBtn.classList.remove("recording");
+            userInput.placeholder = "Mic error: " + event.error;
+        };
+    } else {
+        micBtn.style.display = "none";
+        langBtn.style.display = "none";
+    }
+
+    // 4. Initialize ADK Session
+    async function initSession() {
+        try {
+            const url = `${API_BASE}/apps/${APP_NAME}/users/${USER_ID}/sessions/${SESSION_ID}`;
+            const res = await fetch(url, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({})
+            });
+            if (!res.ok) throw new Error("Session failed");
+            statusDot.style.background = "#4ade80";
+            statusDot.title = "Server Connected";
+        } catch (err) {
+            statusDot.style.background = "#ef4444";
+            statusDot.title = "Server Offline";
+            appendMessage("⚠️ Backend server is offline. Please run 'adk api_server --allow_origins=\"*\"' in your terminal.", "bot-msg");
+        }
+    }
+    initSession();
+
+    function appendMessage(text, className) {
+        const div = document.createElement("div");
+        div.className = "message " + className;
+        div.innerText = text;
+        chatBox.appendChild(div);
+        chatBox.scrollTop = chatBox.scrollHeight;
+        return div;
+    }
+
+    // 5. Render Rich Weather & Time Card
+       
+    function appendWeatherCard(text) {
+        const tempMatch = text.match(/(-?\d+(?:\.\d+)?)\s*°?\s*[Cc]/);
+        const timeMatch = text.match(/(\d{1,2}:\d{2}\s*(?:AM|PM|am|pm)?)/);
+        const lower = text.toLowerCase();
+        const tempVal = tempMatch ? parseFloat(tempMatch[1]) : null;
+
+        let icon = "🌤️";
+        if (lower.includes("thunder") || lower.includes("storm")) icon = "⛈️";
+        else if (lower.includes("rain") || lower.includes("drizzle") || lower.includes("barish")) icon = "🌧️";
+        else if (lower.includes("snow") || (tempVal !== null && tempVal <= 5)) icon = "❄️";
+        else if (lower.includes("mist") || lower.includes("fog") || lower.includes("haze")) icon = "🌫️";
+        else if (lower.includes("cloud") || lower.includes("overcast") || lower.includes("badal")) icon = "☁️";
+        else if (lower.includes("clear") || lower.includes("sunny") || lower.includes("saaf")) icon = "☀️";
+
+        if (tempMatch || timeMatch) {
+            const card = document.createElement("div");
+            card.className = "weather-card";
+            card.innerHTML = `
+                <div class="wc-top">
+                    <div style="display:flex;align-items:center;gap:10px;">
+                        <span class="wc-icon">${icon}</span>
+                        ${tempMatch ? `<span class="wc-temp">${tempMatch[1]}°C</span>` : ""}
+                    </div>
+                    ${timeMatch ? `<span class="wc-time">🕒 ${timeMatch[1]}</span>` : ""}
+                </div>
+                <div class="wc-body">${text}</div>
+            `;
+            chatBox.appendChild(card);
+            chatBox.scrollTop = chatBox.scrollHeight;
+        } else {
+            appendMessage(text, "bot-msg");
+        }
+    }
+
+    function quickAsk(city) {
+        userInput.value = `What is the current time and weather in ${city}?`;
+        sendMessage();
+    }
+
+    async function sendMessage() {
+        const text = userInput.value.trim();
+        if (!text) return;
+
+        appendMessage(text, "user-msg");
+        userInput.value = "";
+        sendBtn.disabled = true;
+
+        const typingIndicator = appendMessage("Agent is checking...", "bot-msg typing");
+
+        try {
+            const response = await fetch(`${API_BASE}/run`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    appName: APP_NAME,
+                    userId: USER_ID,
+                    sessionId: SESSION_ID,
+                    newMessage: {
+                        role: "user",
+                        parts: [{ text: text }]
+                    }
+                })
+            });
+
+            if (!response.ok) {
+                const errText = await response.text();
+                throw new Error(`HTTP ${response.status}: ${errText}`);
+            }
+
+            const events = await response.json();
+            typingIndicator.remove();
+
+            let botReply = "Sorry, I couldn't get a response.";
+            for (const ev of events) {
+                if (ev.content && ev.content.parts) {
+                    for (const part of ev.content.parts) {
+                        if (part.text) botReply = part.text;
+                    }
+                }
+            }
+            appendWeatherCard(botReply);
+            speakText(botReply);
+        } catch (err) {
+            typingIndicator.remove();
+            appendMessage("❌ Error: " + err.message, "bot-msg");
+        } finally {
+            sendBtn.disabled = false;
+            userInput.focus();
+        }
+    }
+
+    sendBtn.addEventListener("click", sendMessage);
+    userInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+            e.preventDefault();
+            sendMessage();
+        }
+    });
+</script>
+</body>
+</html>
+
