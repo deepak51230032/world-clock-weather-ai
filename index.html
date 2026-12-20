@@ -313,8 +313,14 @@
         langBtn.style.display = "none";
     }
 
-    // 4. Initialize ADK Session
-    async function initSession() {
+       // 4. Initialize ADK Session with Auto-Wakeup Retry
+    async function initSession(attempt = 1) {
+        let wakingMsg = null;
+        if (attempt === 1) {
+            statusDot.style.background = "#facc15"; // Yellow = Connecting
+            statusDot.title = "Waking up server...";
+        }
+
         try {
             const url = `${API_BASE}/apps/${APP_NAME}/users/${USER_ID}/sessions/${SESSION_ID}`;
             const res = await fetch(url, {
@@ -322,16 +328,30 @@
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({})
             });
-            if (!res.ok) throw new Error("Session failed");
-            statusDot.style.background = "#4ade80";
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+            statusDot.style.background = "#4ade80"; // Green = Connected
             statusDot.title = "Server Connected";
+            const oldWarn = document.getElementById("wake-warn");
+            if (oldWarn) oldWarn.remove();
         } catch (err) {
-            statusDot.style.background = "#ef4444";
-            statusDot.title = "Server Offline";
-            appendMessage("⚠️ Backend server is offline. Please run 'adk api_server --allow_origins=\"*\"' in your terminal.", "bot-msg");
+            if (attempt <= 6) {
+                if (!document.getElementById("wake-warn")) {
+                    wakingMsg = appendMessage("⏳ Waking up live server (takes ~40s on free tier)...", "bot-msg");
+                    wakingMsg.id = "wake-warn";
+                }
+                setTimeout(() => initSession(attempt + 1), 8000); // Har 8 sec mein retry
+            } else {
+                statusDot.style.background = "#ef4444";
+                statusDot.title = "Server Offline";
+                const oldWarn = document.getElementById("wake-warn");
+                if (oldWarn) oldWarn.remove();
+                appendMessage(`⚠️ Connection failed (${err.message}). Check Render logs or CORS.`, "bot-msg");
+            }
         }
     }
     initSession();
+
 
     function appendMessage(text, className) {
         const div = document.createElement("div");
