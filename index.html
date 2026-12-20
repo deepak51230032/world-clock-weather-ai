@@ -405,7 +405,7 @@
         sendMessage();
     }
 
-    async function sendMessage() {
+       async function sendMessage() {
         const text = userInput.value.trim();
         if (!text) return;
 
@@ -416,7 +416,7 @@
         const typingIndicator = appendMessage("Agent is checking...", "bot-msg typing");
 
         try {
-            const response = await fetch(`${API_BASE}/run`, {
+            let response = await fetch(`${API_BASE}/run`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
@@ -429,6 +429,29 @@
                     }
                 })
             });
+
+            // Agar Render restart hone se session lost ho gaya ho, toh naya session banakar retry karein
+            if (response.status === 404) {
+                await fetch(`${API_BASE}/apps/${APP_NAME}/users/${USER_ID}/sessions/${SESSION_ID}`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({})
+                });
+
+                response = await fetch(`${API_BASE}/run`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        appName: APP_NAME,
+                        userId: USER_ID,
+                        sessionId: SESSION_ID,
+                        newMessage: {
+                            role: "user",
+                            parts: [{ text: text }]
+                        }
+                    })
+                });
+            }
 
             if (!response.ok) {
                 const errText = await response.text();
@@ -456,6 +479,7 @@
             userInput.focus();
         }
     }
+
 
     sendBtn.addEventListener("click", sendMessage);
     userInput.addEventListener("keydown", (e) => {
