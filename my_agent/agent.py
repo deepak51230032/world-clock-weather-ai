@@ -7,24 +7,12 @@ from zoneinfo import ZoneInfo
 from google.adk.agents.llm_agent import Agent
 
 WEATHER_CODES = {
-    0: "Clear sky",
-    1: "Mainly clear",
-    2: "Partly cloudy",
-    3: "Overcast",
-    45: "Fog",
-    48: "Depositing rime fog",
-    51: "Light drizzle",
-    53: "Moderate drizzle",
-    55: "Dense drizzle",
-    61: "Slight rain",
-    63: "Moderate rain",
-    65: "Heavy rain",
-    71: "Slight snow",
-    73: "Moderate snow",
-    75: "Heavy snow",
-    80: "Slight rain showers",
-    81: "Moderate rain showers",
-    82: "Violent rain showers",
+    0: "Clear sky", 1: "Mainly clear", 2: "Partly cloudy", 3: "Overcast",
+    45: "Fog", 48: "Depositing rime fog",
+    51: "Light drizzle", 53: "Moderate drizzle", 55: "Dense drizzle",
+    61: "Slight rain", 63: "Moderate rain", 65: "Heavy rain",
+    71: "Slight snow", 73: "Moderate snow", 75: "Heavy snow",
+    80: "Slight rain showers", 81: "Moderate rain showers", 82: "Violent rain showers",
     95: "Thunderstorm",
 }
 
@@ -40,8 +28,9 @@ def get_live_weather(city_name: str) -> dict:
     """Returns real-time temperature and weather condition for any city using Open-Meteo."""
     try:
         city = urllib.parse.quote(city_name)
-        geo_url = f"https://open-meteo.com{city}&count=1&language=en&format=json"
-        with urllib.request.urlopen(geo_url, timeout=8) as res:
+        geo_url = "https://" + "https://open-meteo.com" + city + "&count=1&language=en&format=json"
+        req1 = urllib.request.Request(geo_url, headers={"User-Agent": "Mozilla/5.0"})
+        with urllib.request.urlopen(req1, timeout=8) as res:
             geo_data = json.loads(res.read().decode())
 
         if not geo_data.get("results"):
@@ -51,10 +40,11 @@ def get_live_weather(city_name: str) -> dict:
         lat, lon = place["latitude"], place["longitude"]
 
         weather_url = (
-            f"https://open-meteo.com?"
-            f"latitude={lat}&longitude={lon}&current=temperature_2m,relative_humidity_2m,weather_code"
+            "https://" + "https://open-meteo.com"
+            + f"?latitude={lat}&longitude={lon}&current=temperature_2m,relative_humidity_2m,weather_code"
         )
-        with urllib.request.urlopen(weather_url, timeout=8) as res:
+        req2 = urllib.request.Request(weather_url, headers={"User-Agent": "Mozilla/5.0"})
+        with urllib.request.urlopen(req2, timeout=8) as res:
             w_data = json.loads(res.read().decode())
 
         current = w_data["current"]
@@ -72,7 +62,7 @@ def get_latest_news(topic_or_city: str) -> dict:
     """Returns top 3 latest news headlines for a given city, country, or topic."""
     try:
         query = urllib.parse.quote(topic_or_city)
-        url = f"https://google.com{query}&hl=en-IN&gl=IN&ceid=IN:en"
+        url = "https://" + "https://google.com" + query + "&hl=en-IN&gl=IN&ceid=IN:en"
         req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
         with urllib.request.urlopen(req, timeout=8) as res:
             xml_data = res.read()
@@ -90,7 +80,7 @@ root_agent = Agent(
     model="gemini-3.5-flash-lite",
     name="root_agent",
     description="Tells current time, live weather, and latest news updates in any city or topic.",
-        instruction=(
+    instruction=(
         "You are a helpful bilingual assistant (English & Hindi) for current time, live weather, and latest news. "
         "For time, convert the city to its IANA timezone and call 'get_current_time'. "
         "For weather, call 'get_live_weather' with the city name. "
@@ -100,6 +90,5 @@ root_agent = Agent(
         "Top News:\n• <Headline 1>\n• <Headline 2>\n"
         "Do NOT use markdown symbols like ** or #."
     ),
-
     tools=[get_current_time, get_live_weather, get_latest_news],
 )
