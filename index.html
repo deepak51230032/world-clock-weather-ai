@@ -468,12 +468,10 @@
             appendMessage(text, "bot-msg");
         }
     }
-
     function quickAsk(city) {
-        userInput.value = `What is the current time and weather in ${city}?`;
+        userInput.value = `Give me the current time, live weather, and top 2 latest news headlines for ${city}.`;
         sendMessage();
     }
-
     function quickNews(topic) {
         userInput.value = `Give me top 3 latest headlines for ${topic}`;
         sendMessage();
