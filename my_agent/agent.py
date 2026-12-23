@@ -29,7 +29,7 @@ def get_live_weather(city_name: str) -> dict:
     try:
         city = urllib.parse.quote(city_name)
         geo_url = urllib.parse.urlunparse((
-            "https", "https://open-meteo.com", "/v1/search",
+            "https", "open-meteo.com", "/v1/search",
             "", f"name={city}&count=1&language=en&format=json", ""
         ))
         req1 = urllib.request.Request(geo_url, headers={"User-Agent": "Mozilla/5.0"})
@@ -43,7 +43,7 @@ def get_live_weather(city_name: str) -> dict:
         lat, lon = place["latitude"], place["longitude"]
 
         weather_url = urllib.parse.urlunparse((
-            "https", "https://open-meteo.com", "/v1/forecast",
+            "https", "open-meteo.com", "/v1/forecast",
             "", f"latitude={lat}&longitude={lon}&current=temperature_2m,relative_humidity_2m,weather_code", ""
         ))
         req2 = urllib.request.Request(weather_url, headers={"User-Agent": "Mozilla/5.0"})
@@ -66,7 +66,7 @@ def get_latest_news(topic_or_city: str) -> dict:
     try:
         query = urllib.parse.quote(topic_or_city)
         url = urllib.parse.urlunparse((
-            "https", "https://google.com", "/rss/search",
+            "https", "google.com", "/rss/search",
             "", f"q={query}&hl=en-IN&gl=IN&ceid=IN:en", ""
         ))
         req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
