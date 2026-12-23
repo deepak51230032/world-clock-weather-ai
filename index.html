@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>World Clock, Weather & News AI</title>
+    <title>World Clock & Weather AI</title>
     <style>
         :root {
             --bg: #f0f4f8;
@@ -58,8 +58,8 @@
         }
         .title-group { display: flex; align-items: center; gap: 10px; }
         .status-dot { width: 11px; height: 11px; border-radius: 50%; background: #94a3b8; transition: 0.3s; }
-        .header h1 { font-size: 1.1rem; font-weight: 700; }
-        .header p { font-size: 0.76rem; opacity: 0.9; margin-top: 2px; }
+        .header h1 { font-size: 1.15rem; font-weight: 700; }
+        .header p { font-size: 0.78rem; opacity: 0.9; margin-top: 2px; }
         .controls { display: flex; align-items: center; gap: 8px; }
         .ctrl-btn {
             background: rgba(255,255,255,0.2);
@@ -88,7 +88,6 @@
             font-size: 0.94rem;
             line-height: 1.45;
             word-wrap: break-word;
-            white-space: pre-line;
         }
         .bot-msg { background: var(--bot-bg); color: var(--text); align-self: flex-start; border-bottom-left-radius: 4px; }
         .user-msg { background: var(--user-bg); color: #fff; align-self: flex-end; border-bottom-right-radius: 4px; }
@@ -108,29 +107,7 @@
         .wc-icon { font-size: 2rem; }
         .wc-temp { font-size: 1.6rem; font-weight: 700; }
         .wc-time { background: rgba(255,255,255,0.2); padding: 4px 10px; border-radius: 12px; font-size: 0.82rem; font-weight: 600; }
-        .wc-body { font-size: 0.92rem; line-height: 1.45; white-space: pre-line; }
-
-        /* News Card Styling */
-        .news-card {
-            background: var(--bot-bg);
-            color: var(--text);
-            border-left: 4px solid var(--primary);
-            padding: 14px 16px;
-            border-radius: 14px;
-            align-self: flex-start;
-            max-width: 90%;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-        }
-        .nc-header {
-            font-weight: 700;
-            font-size: 0.88rem;
-            color: var(--primary);
-            margin-bottom: 6px;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-        .nc-body { font-size: 0.91rem; line-height: 1.5; white-space: pre-line; }
+        .wc-body { font-size: 0.92rem; line-height: 1.4; }
 
         .quick-cities {
             display: flex;
@@ -201,7 +178,7 @@
         <div class="title-group">
             <span id="status-dot" class="status-dot" title="Connecting..."></span>
             <div>
-                <h1>World Clock, Weather & News AI</h1>
+                <h1>World Clock & Weather AI</h1>
                 <p>English & Hindi Voice Assistant</p>
             </div>
         </div>
@@ -214,13 +191,11 @@
 
     <div id="chat-box">
         <div class="message bot-msg">
-            Namaste! Ask me for live time, weather, or latest news in English or Hindi (e.g., <b>"Prayagraj ka mausam aur news batao"</b>), ya mic 🎤 dabayein!
+            Namaste! Ask me for live time or weather in English or Hindi (e.g., <b>"Prayagraj ka mausam aur time kya hai?"</b>), ya mic 🎤 dabayein!
         </div>
     </div>
 
     <div class="quick-cities">
-        <button class="city-chip" onclick="quickNews('India Top News')">📰 India News</button>
-        <button class="city-chip" onclick="quickNews('Technology AI')">💻 Tech News</button>
         <button class="city-chip" onclick="quickAsk('Prayagraj')">
             <svg width="18" height="12" viewBox="0 0 900 600" style="vertical-align:middle; margin-right:5px; border-radius:2px;"><rect width="900" height="200" fill="#FF9933"/><rect y="200" width="900" height="200" fill="#FFF"/><rect y="400" width="900" height="200" fill="#138808"/><circle cx="450" cy="300" r="80" fill="none" stroke="#000080" stroke-width="18"/></svg>Prayagraj
         </button>
@@ -233,16 +208,13 @@
         <button class="city-chip" onclick="quickAsk('New York')">
             <svg width="18" height="12" viewBox="0 0 7410 3900" style="vertical-align:middle; margin-right:5px; border-radius:2px;"><rect width="7410" height="3900" fill="#b22234"/><path d="M0,450H7410m0,600H0m0,600H7410m0,600H0m0,600H7410m0,600H0" stroke="#fff" stroke-width="300"/><rect width="2964" height="2100" fill="#3c3b6e"/></svg>New York
         </button>
-                <button class="city-chip" onclick="quickAsk('Tokyo')">
-            <svg width="18" height="12" viewBox="0 0 900 600" style="vertical-align:middle; margin-right:5px; border-radius:2px; border:1px solid #cbd5e1;">
-                <rect width="900" height="600" fill="#fff"/>
-                <circle cx="450" cy="300" r="180" fill="#bc002d"/>
-            </svg>Tokyo
+        <button class="city-chip" onclick="quickAsk('Tokyo')">
+            <svg width="18" height="12" viewBox="0 0 900 600" style="vertical-align:middle; margin-right:5px; border-radius:2px; border:1px solid #cbd5e1;"><rect width="900" height="600" fill="#fff"/><circle cx="450" cy="300" r="180" fill="#bc002d"/></svg>Tokyo
         </button>
     </div>
 
     <div class="input-area">
-        <input type="text" id="user-input" placeholder="Ask city weather, time, or news..." />
+        <input type="text" id="user-input" placeholder="Ask or speak a city..." />
         <button id="mic-btn" class="icon-btn" title="Speak">🎤</button>
         <button id="send-btn">Send</button>
     </div>
@@ -284,14 +256,15 @@
     function speakText(text) {
         if (!voiceReplyEnabled || !("speechSynthesis" in window)) return;
         window.speechSynthesis.cancel();
-        const cleanText = text.replace(/[\u{1F300}-\u{1FAFF}]/gu, "").replace(/[*#]/g, "");
+        // Clean emojis before speaking
+        const cleanText = text.replace(/[\u{1F300}-\u{1FAFF}]/gu, "");
         const utterance = new SpeechSynthesisUtterance(cleanText);
         utterance.lang = currentLang;
         utterance.rate = 1.02;
         window.speechSynthesis.speak(utterance);
     }
 
-    // 3. Speech Recognition (English + Hindi Toggle)
+    // 3. Fast Speech Recognition (English + Hindi Toggle)
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (SpeechRecognition) {
         const recognition = new SpeechRecognition();
@@ -303,7 +276,7 @@
             currentLang = currentLang === "en-IN" ? "hi-IN" : "en-IN";
             recognition.lang = currentLang;
             langBtn.textContent = currentLang === "en-IN" ? "EN" : "हिन्दी";
-            userInput.placeholder = currentLang === "en-IN" ? "Ask city weather, time, or news..." : "Shahar ya news bolein...";
+            userInput.placeholder = currentLang === "en-IN" ? "Ask or speak a city..." : "Shahar ka naam bolein...";
         });
 
         micBtn.addEventListener("click", () => {
@@ -321,12 +294,14 @@
         recognition.onresult = (event) => {
             let transcript = "";
             let isFinal = false;
+
             for (let i = event.resultIndex; i < event.results.length; i++) {
                 transcript += event.results[i][0].transcript;
                 if (event.results[i].isFinal) {
                     isFinal = true;
                 }
             }
+
             userInput.value = transcript;
             if (isFinal) {
                 sendMessage();
@@ -335,7 +310,7 @@
 
         recognition.onend = () => {
             micBtn.classList.remove("recording");
-            userInput.placeholder = currentLang === "en-IN" ? "Ask city weather, time, or news..." : "Shahar ya news bolein...";
+            userInput.placeholder = currentLang === "en-IN" ? "Ask or speak a city..." : "Shahar ka naam bolein...";
         };
 
         recognition.onerror = (event) => {
@@ -351,7 +326,7 @@
     async function initSession(attempt = 1) {
         let wakingMsg = null;
         if (attempt === 1) {
-            statusDot.style.background = "#facc15";
+            statusDot.style.background = "#facc15"; // Yellow = Connecting
             statusDot.title = "Waking up server...";
         }
 
@@ -364,7 +339,7 @@
             });
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
 
-            statusDot.style.background = "#4ade80";
+            statusDot.style.background = "#4ade80"; // Green = Connected
             statusDot.title = "Server Connected";
             const oldWarn = document.getElementById("wake-warn");
             if (oldWarn) oldWarn.remove();
@@ -374,7 +349,7 @@
                     wakingMsg = appendMessage("⏳ Waking up live server (takes ~40s on free tier)...", "bot-msg");
                     wakingMsg.id = "wake-warn";
                 }
-                setTimeout(() => initSession(attempt + 1), 8000);
+                setTimeout(() => initSession(attempt + 1), 8000); // Har 8 sec mein retry
             } else {
                 statusDot.style.background = "#ef4444";
                 statusDot.title = "Server Offline";
@@ -389,18 +364,17 @@
     function appendMessage(text, className) {
         const div = document.createElement("div");
         div.className = "message " + className;
-        div.textContent = text;
+        div.innerText = text;
         chatBox.appendChild(div);
         chatBox.scrollTop = chatBox.scrollHeight;
         return div;
     }
 
-    // 5. Render Rich Weather, Time & News Cards
-    function appendSmartCard(text) {
+    // 5. Render Rich Weather & Time Card
+    function appendWeatherCard(text) {
         const tempMatch = text.match(/(-?\d+(?:\.\d+)?)\s*°?\s*[Cc]/);
         const timeMatch = text.match(/(\d{1,2}:\d{2}\s*(?:AM|PM|am|pm)?)/);
         const lower = text.toLowerCase();
-        const isNews = lower.includes("news") || lower.includes("headline") || lower.includes("khabar") || lower.includes("samachar") || text.includes("•") || text.includes("1.");
         const tempVal = tempMatch ? parseFloat(tempMatch[1]) : null;
 
         let icon = "🌤️";
@@ -414,69 +388,29 @@
         if (tempMatch || timeMatch) {
             const card = document.createElement("div");
             card.className = "weather-card";
-
-            const top = document.createElement("div");
-            top.className = "wc-top";
-
-            const left = document.createElement("div");
-            left.style.cssText = "display:flex;align-items:center;gap:10px;";
-            const iconSpan = document.createElement("span");
-            iconSpan.className = "wc-icon";
-            iconSpan.textContent = icon;
-            left.appendChild(iconSpan);
-
-            if (tempMatch) {
-                const tempSpan = document.createElement("span");
-                tempSpan.className = "wc-temp";
-                tempSpan.textContent = `${tempMatch[1]}°C`;
-                left.appendChild(tempSpan);
-            }
-            top.appendChild(left);
-
-            if (timeMatch) {
-                const timeSpan = document.createElement("span");
-                timeSpan.className = "wc-time";
-                timeSpan.textContent = `🕒 ${timeMatch[1]}`;
-                top.appendChild(timeSpan);
-            }
-
-            const body = document.createElement("div");
-            body.className = "wc-body";
-            body.textContent = text;
-
-            card.appendChild(top);
-            card.appendChild(body);
-            chatBox.appendChild(card);
-            chatBox.scrollTop = chatBox.scrollHeight;
-        } else if (isNews) {
-            const card = document.createElement("div");
-            card.className = "news-card";
-
-            const header = document.createElement("div");
-            header.className = "nc-header";
-            header.textContent = "📰 Latest News Briefing";
-
-            const body = document.createElement("div");
-            body.className = "nc-body";
-            body.textContent = text;
-
-            card.appendChild(header);
-            card.appendChild(body);
+            card.innerHTML = `
+                <div class="wc-top">
+                    <div style="display:flex;align-items:center;gap:10px;">
+                        <span class="wc-icon">${icon}</span>
+                        ${tempMatch ? `<span class="wc-temp">${tempMatch[1]}°C</span>` : ""}
+                    </div>
+                    ${timeMatch ? `<span class="wc-time">🕒 ${timeMatch[1]}</span>` : ""}
+                </div>
+                <div class="wc-body">${text}</div>
+            `;
             chatBox.appendChild(card);
             chatBox.scrollTop = chatBox.scrollHeight;
         } else {
             appendMessage(text, "bot-msg");
         }
     }
+
     function quickAsk(city) {
-        userInput.value = `Give me the current time, live weather, and top 2 latest news headlines for ${city}.`;
+        userInput.value = `What is the current time and weather in ${city}?`;
         sendMessage();
     }
-    function quickNews(topic) {
-        userInput.value = `Give me top 3 latest headlines for ${topic}`;
-        sendMessage();
-    }
-        async function sendMessage() {
+
+    async function sendMessage() {
         const text = userInput.value.trim();
         if (!text) return;
 
@@ -501,6 +435,7 @@
                 })
             });
 
+            // Agar Render restart hone se session lost ho gaya ho, toh naya session banakar retry karein
             if (response.status === 404) {
                 await fetch(`${API_BASE}/apps/${APP_NAME}/users/${USER_ID}/sessions/${SESSION_ID}`, {
                     method: "POST",
@@ -539,7 +474,7 @@
                     }
                 }
             }
-            appendSmartCard(botReply);
+            appendWeatherCard(botReply);
             speakText(botReply);
         } catch (err) {
             typingIndicator.remove();
@@ -560,6 +495,3 @@
 </script>
 </body>
 </html>
-
-
-
