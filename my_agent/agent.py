@@ -28,7 +28,8 @@ def get_live_weather(city_name: str) -> dict:
     """Returns real-time temperature and weather condition for any city using Open-Meteo."""
     try:
         city = urllib.parse.quote(city_name)
-        geo_url = "https://" + "https://open-meteo.com" + city + "&count=1&language=en&format=json"
+        geo_host = "https://open-meteo.com"
+        geo_url = f"https://{geo_host}/v1/search?name={city}&count=1&language=en&format=json"
         req1 = urllib.request.Request(geo_url, headers={"User-Agent": "Mozilla/5.0"})
         with urllib.request.urlopen(req1, timeout=8) as res:
             geo_data = json.loads(res.read().decode())
@@ -39,9 +40,10 @@ def get_live_weather(city_name: str) -> dict:
         place = geo_data["results"][0]
         lat, lon = place["latitude"], place["longitude"]
 
+        weather_host = "https://open-meteo.com"
         weather_url = (
-            "https://" + "https://open-meteo.com"
-            + f"?latitude={lat}&longitude={lon}&current=temperature_2m,relative_humidity_2m,weather_code"
+            f"https://{weather_host}/v1/forecast"
+            f"?latitude={lat}&longitude={lon}&current=temperature_2m,relative_humidity_2m,weather_code"
         )
         req2 = urllib.request.Request(weather_url, headers={"User-Agent": "Mozilla/5.0"})
         with urllib.request.urlopen(req2, timeout=8) as res:
@@ -62,7 +64,8 @@ def get_latest_news(topic_or_city: str) -> dict:
     """Returns top 3 latest news headlines for a given city, country, or topic."""
     try:
         query = urllib.parse.quote(topic_or_city)
-        url = "https://" + "https://google.com" + query + "&hl=en-IN&gl=IN&ceid=IN:en"
+        news_host = "https://google.com"
+        url = f"https://{news_host}/rss/search?q={query}&hl=en-IN&gl=IN&ceid=IN:en"
         req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
         with urllib.request.urlopen(req, timeout=8) as res:
             xml_data = res.read()
